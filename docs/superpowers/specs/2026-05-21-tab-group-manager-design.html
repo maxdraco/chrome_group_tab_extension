@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome Tab Group Manager - Design Specification</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #24292e;
+            background: #fff;
+        }
+        h1 {
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+            font-size: 2em;
+            margin-bottom: 1rem;
+        }
+        h2 {
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        h3 {
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        h4 {
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        pre {
+            background: #f6f8fa;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+        code {
+            background: #f6f8fa;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 0.9em;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+        }
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+        }
+        li {
+            margin: 0.5rem 0;
+        }
+        strong {
+            font-weight: 600;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #eaecef;
+            margin: 2rem 0;
+        }
+        .meta {
+            color: #666;
+            font-style: italic;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #dfe2e5;
+            padding: 0.6rem 1rem;
+            text-align: left;
+        }
+        th {
+            background: #f6f8fa;
+            font-weight: 600;
+        }
+        blockquote {
+            border-left: 4px solid #dfe2e5;
+            padding-left: 1rem;
+            margin-left: 0;
+            color: #666;
+        }
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+        .checklist li:before {
+            content: "☐ ";
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chrome Tab Group Manager - Design Specification</h1>
+
+    <p class="meta"><strong>Date:</strong> 2026-05-21<br>
+    <strong>Status:</strong> Approved</p>
+
+    <h2>Overview</h2>
+    <p>A keyboard-first Chrome extension for managing tab groups without leaving the keyboard. Users can create, organize, navigate, and manipulate tab groups using customizable keyboard shortcuts. The extension leverages Chrome's native shortcut manager for configuration.</p>
+
+    <h2>Goals</h2>
+    <ul>
+        <li><strong>Keyboard-only workflow</strong>: All operations accessible via keyboard shortcuts</li>
+        <li><strong>Minimal UI</strong>: No persistent UI elements; overlays only when necessary</li>
+        <li><strong>Customizable</strong>: Users can rebind all shortcuts via chrome://extensions/shortcuts</li>
+        <li><strong>Native integration</strong>: Uses Chrome's built-in tab groups API and shortcut system</li>
+    </ul>
+
+    <h2>Architecture</h2>
+
+    <h3>Technology Stack</h3>
+    <ul>
+        <li><strong>Manifest Version</strong>: 3</li>
+        <li><strong>Primary Component</strong>: Background Service Worker</li>
+        <li><strong>UI Layer</strong>: Content Script (injected on-demand for prompts and overlays)</li>
+        <li><strong>Chrome APIs</strong>:
+            <ul>
+                <li><code>chrome.commands</code> - keyboard shortcut registration and handling</li>
+                <li><code>chrome.tabs</code> - tab manipulation</li>
+                <li><code>chrome.tabGroups</code> - group creation and management</li>
+                <li><code>chrome.scripting</code> - content script injection for UI overlays</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h3>Component Architecture</h3>
+    <pre>
+┌─────────────────────────────────────────┐
+│          Manifest V3                    │
+│  (declares commands, permissions)       │
+└─────────────┬───────────────────────────┘
+              │
+              ▼
+┌─────────────────────────────────────────┐
+│     Background Service Worker           │
+│  - Listens for command events           │
+│  - Executes tab/group operations        │
+│  - Injects content scripts when needed  │
+└─────────────┬───────────────────────────┘
+              │
+              ▼
+┌─────────────────────────────────────────┐
+│        Content Script (on-demand)       │
+│  - Renders prompt overlays              │
+│  - Shows group list navigator           │
+│  - Handles user input                   │
+│  - Communicates back to background      │
+└─────────────────────────────────────────┘
+    </pre>
+
+    <h3>Why This Architecture?</h3>
+    <p><strong>Background Service Worker:</strong></p>
+    <ul>
+        <li>Event-driven, minimal resource usage</li>
+        <li>Direct access to Chrome APIs</li>
+        <li>No persistent UI overhead</li>
+        <li>Chrome manages lifecycle automatically</li>
+    </ul>
+
+    <p><strong>On-demand Content Scripts:</strong></p>
+    <ul>
+        <li>Injected only when prompts/overlays needed</li>
+        <li>Full DOM/styling control</li>
+        <li>Doesn't pollute pages unnecessarily</li>
+        <li>Easy to style and maintain</li>
+    </ul>
+
+    <p><strong>No Popup/Options Page:</strong></p>
+    <ul>
+        <li>Keyboard-first means no clicking through UI</li>
+        <li>Chrome's native shortcut manager handles customization</li>
+        <li>Cleaner, simpler codebase</li>
+    </ul>
+
+    <h2>Feature Specifications</h2>
+
+    <h3>1. Navigation & Tab Management</h3>
+
+    <h4>Navigate Tabs (⌘⇧← / ⌘⇧→)</h4>
+    <p><strong>Behavior:</strong> Move focus to the next/previous tab in the tab bar, moving sequentially across all tabs regardless of groups. Wraps around at window boundaries.</p>
+
+    <p><strong>Example:</strong></p>
+    <pre>
+Window: [Group A: Tab1, Tab2] [Ungrouped: Tab3] [Group B: Tab4, Tab5]
+Current: Tab3
+Press ⌘⇧→: Focus moves to Tab4
+Press ⌘⇧→: Focus moves to Tab5
+Press ⌘⇧→: Focus wraps to Tab1
+    </pre>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Query all tabs in current window</li>
+        <li>Find current tab index</li>
+        <li>Calculate next/previous index with wraparound</li>
+        <li>Use <code>chrome.tabs.update()</code> to activate target tab</li>
+    </ul>
+
+    <hr>
+
+    <h4>Swap Tabs (⌘⇧I / ⌘⇧K)</h4>
+    <p><strong>Behavior:</strong> Physically reorder the current tab left (⌘⇧I) or right (⌘⇧K) within its group. If the tab is at a group boundary and would move outside the group, ungroup it instead.</p>
+
+    <p><strong>Example:</strong></p>
+    <pre>
+Group: [Tab1, Tab2(current), Tab3]
+Press ⌘⇧K: [Tab1, Tab3, Tab2]
+
+Group: [Tab1, Tab2, Tab3(current)] [Tab4 ungrouped]
+Press ⌘⇧K: [Tab1, Tab2] [Tab3 ungrouped] [Tab4]
+(Tab3 is ungrouped rather than moving to next group)
+    </pre>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Get current tab and its group ID</li>
+        <li>Calculate target index (current ± 1)</li>
+        <li>Check if target index is within same group</li>
+        <li>If within group: use <code>chrome.tabs.move()</code></li>
+        <li>If at boundary: use <code>chrome.tabs.ungroup()</code></li>
+    </ul>
+
+    <hr>
+
+    <h4>Open New Tab in Group (⌘⇧Y)</h4>
+    <p><strong>Behavior:</strong> Creates a new tab immediately to the right of the current tab. If the current tab is in a group, the new tab inherits that group membership.</p>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Get current tab index and group ID</li>
+        <li>Use <code>chrome.tabs.create()</code> with <code>index: currentIndex + 1</code></li>
+        <li>If current tab has a group, add new tab to same group via <code>chrome.tabs.group()</code></li>
+    </ul>
+
+    <hr>
+
+    <h3>2. Group Operations</h3>
+
+    <h4>Create New Group (⌘⇧G)</h4>
+    <p><strong>Behavior:</strong> Creates a new group containing the current tab. Injects a styled prompt overlay asking for a group name. User can:</p>
+    <ul>
+        <li>Type a name and press Enter</li>
+        <li>Press ESC or leave empty for auto-generated name (e.g., "Group 1")</li>
+    </ul>
+
+    <p><strong>Prompt UI:</strong></p>
+    <ul>
+        <li>Minimal centered overlay with input field</li>
+        <li>Dark semi-transparent backdrop</li>
+        <li>ESC to cancel/use default</li>
+        <li>Enter to confirm</li>
+    </ul>
+
+    <p><strong>Implementation:</strong></p>
+    <ol>
+        <li>Use <code>chrome.tabs.group()</code> to create group with current tab</li>
+        <li>Inject content script with prompt overlay</li>
+        <li>Content script captures input and sends back to background</li>
+        <li>Background updates group title via <code>chrome.tabGroups.update()</code></li>
+        <li>Assign random color from Chrome's palette</li>
+    </ol>
+
+    <hr>
+
+    <h4>Remove Tab from Group (⌘⇧R)</h4>
+    <p><strong>Behavior:</strong> Removes the current tab from its group. The tab remains open, just ungrouped. If the tab is not in a group, this operation is a no-op.</p>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Check if current tab has a group ID</li>
+        <li>If yes: <code>chrome.tabs.ungroup([tabId])</code></li>
+    </ul>
+
+    <hr>
+
+    <h4>Toggle Group Collapse (⌘⇧O)</h4>
+    <p><strong>Behavior:</strong> Toggles the collapsed state of the current tab's group. If the tab is not in a group, this is a no-op.</p>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Get current tab's group ID</li>
+        <li>Query <code>chrome.tabGroups.get()</code> for collapsed state</li>
+        <li>Use <code>chrome.tabGroups.update()</code> to toggle <code>collapsed</code> property</li>
+    </ul>
+
+    <hr>
+
+    <h4>Close Group (⌘⇧D)</h4>
+    <p><strong>Behavior:</strong> Closes all tabs in the current tab's group, removing the group entirely. This is a destructive operation. If the tab is not in a group, closes only the current tab.</p>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Get current tab's group ID</li>
+        <li>Query all tabs with <code>chrome.tabs.query({ groupId: groupId })</code></li>
+        <li>Use <code>chrome.tabs.remove()</code> to close all tabs in the group</li>
+    </ul>
+
+    <hr>
+
+    <h4>Rename Group (⌘⇧N)</h4>
+    <p><strong>Behavior:</strong> Shows a prompt overlay with the current group name pre-filled. User can edit and press Enter to save, or ESC to cancel. If the tab is not in a group, this is a no-op.</p>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Get current tab's group ID</li>
+        <li>Query current group title via <code>chrome.tabGroups.get()</code></li>
+        <li>Inject content script with pre-filled input</li>
+        <li>Update group title on confirmation</li>
+    </ul>
+
+    <hr>
+
+    <h4>Cycle Group Color (⌘⇧C)</h4>
+    <p><strong>Behavior:</strong> Changes the current tab's group to the next color in Chrome's color palette. Cycles through all available colors and wraps around. If the tab is not in a group, this is a no-op.</p>
+
+    <p><strong>Chrome's Color Palette (in cycle order):</strong></p>
+    <ol>
+        <li>grey</li>
+        <li>blue</li>
+        <li>red</li>
+        <li>yellow</li>
+        <li>green</li>
+        <li>pink</li>
+        <li>purple</li>
+        <li>cyan</li>
+        <li>orange</li>
+    </ol>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Define color cycle array</li>
+        <li>Get current group's color</li>
+        <li>Find index in array and increment (with wraparound)</li>
+        <li>Use <code>chrome.tabGroups.update()</code> to set new color</li>
+    </ul>
+
+    <hr>
+
+    <h4>List All Groups (⌘⇧L)</h4>
+    <p><strong>Behavior:</strong> Shows an interactive overlay listing all tab groups in the current window. Each group is numbered 1-9. User can:</p>
+    <ul>
+        <li>Press 1-9 to jump to that group (focuses first tab in the group)</li>
+        <li>Press ESC to close the overlay</li>
+        <li>Use arrow keys to navigate (optional enhancement)</li>
+    </ul>
+
+    <p><strong>Overlay UI:</strong></p>
+    <pre>
+╔═══════════════════════════════════════╗
+║        Tab Groups                     ║
+╠═══════════════════════════════════════╣
+║  1. Work (3 tabs) 🔵                  ║
+║  2. Research (7 tabs) 🟢              ║
+║  3. Personal (2 tabs) 🟡              ║
+║                                       ║
+║  Press 1-9 to jump • ESC to close    ║
+╚═══════════════════════════════════════╝
+    </pre>
+
+    <p><strong>Implementation:</strong></p>
+    <ul>
+        <li>Query all tab groups in current window via <code>chrome.tabGroups.query()</code></li>
+        <li>Inject content script with group list</li>
+        <li>Content script listens for number key presses (1-9)</li>
+        <li>On selection, send group ID back to background</li>
+        <li>Background queries first tab in group and activates it</li>
+        <li>ESC removes the overlay</li>
+    </ul>
+
+    <hr>
+
+    <h2>File Structure</h2>
+    <pre>
+chrome_group_tab_extension/
+├── manifest.json                 # Extension manifest with commands
+├── background/
+│   └── service-worker.js         # Main background logic
+├── content/
+│   ├── prompt.js                 # Prompt overlay logic
+│   ├── prompt.css                # Prompt styling
+│   ├── group-list.js             # Group list overlay logic
+│   └── group-list.css            # Group list styling
+├── icons/
+│   ├── icon16.png
+│   ├── icon48.png
+│   └── icon128.png
+└── docs/
+    └── README.md                 # User-facing documentation
+    </pre>
+
+    <h2>Testing Strategy</h2>
+
+    <h3>Manual Testing Checklist</h3>
+
+    <p><strong>Navigation:</strong></p>
+    <ul class="checklist">
+        <li>Navigate right through all tabs, verify wraparound</li>
+        <li>Navigate left through all tabs, verify wraparound</li>
+        <li>Navigate across different groups</li>
+    </ul>
+
+    <p><strong>Swap:</strong></p>
+    <ul class="checklist">
+        <li>Swap tab left within group</li>
+        <li>Swap tab right within group</li>
+        <li>Swap at group boundary ungroups the tab</li>
+        <li>Swap at window boundary is no-op</li>
+    </ul>
+
+    <p><strong>Group Creation:</strong></p>
+    <ul class="checklist">
+        <li>Create group with custom name</li>
+        <li>Create group with ESC (default name)</li>
+        <li>Create group with empty input (default name)</li>
+    </ul>
+
+    <p><strong>Group Operations:</strong></p>
+    <ul class="checklist">
+        <li>Remove tab from group</li>
+        <li>Toggle collapse/expand</li>
+        <li>Close group (all tabs closed)</li>
+        <li>Rename group</li>
+        <li>Cycle through all colors (wraps around)</li>
+    </ul>
+
+    <p><strong>Group List:</strong></p>
+    <ul class="checklist">
+        <li>List shows all groups with correct names/colors/counts</li>
+        <li>Pressing 1-9 jumps to correct group</li>
+        <li>ESC closes overlay</li>
+    </ul>
+
+    <p><strong>Edge Cases:</strong></p>
+    <ul class="checklist">
+        <li>Commands on ungrouped tabs behave correctly</li>
+        <li>Commands on protected pages (chrome://) fail gracefully</li>
+        <li>Multiple rapid command presses don't cause race conditions</li>
+    </ul>
+
+    <h2>Future Enhancements</h2>
+
+    <h3>V1 Scope (This Spec)</h3>
+    <ul>
+        <li>Core keyboard shortcuts for tab/group management</li>
+        <li>On-demand prompts and overlays</li>
+        <li>Customizable via chrome://extensions/shortcuts</li>
+    </ul>
+
+    <h3>Potential V2 Features</h3>
+    <ul>
+        <li><strong>Session persistence:</strong> Save/restore tab group layouts</li>
+        <li><strong>Group templates:</strong> Quickly create groups with predefined names/colors</li>
+        <li><strong>Cross-window support:</strong> Move groups between windows</li>
+        <li><strong>Search/filter in group list:</strong> For users with many groups</li>
+        <li><strong>Bulk operations:</strong> Select multiple tabs and group them together</li>
+        <li><strong>Visual indicators:</strong> Brief toast notifications for operations</li>
+        <li><strong>Keyboard shortcut help overlay:</strong> ⌘⇧? to show all shortcuts</li>
+        <li><strong>Group bookmarking:</strong> Save group as bookmark folder</li>
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>This design provides a complete, keyboard-first solution for managing Chrome tab groups. The architecture is simple (service worker + on-demand content scripts), leverages Chrome's native APIs extensively, and provides full customization via the built-in shortcut manager. All requirements from the brainstorming session are addressed, with clear specifications for each feature's behavior and implementation approach.</p>
+
+</body>
+</html>

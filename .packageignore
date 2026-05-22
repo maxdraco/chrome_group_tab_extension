@@ -1,0 +1,21 @@
+# Files to exclude from extension package
+node_modules/
+.git/
+.gitignore
+.packageignore
+*.md
+create-icons.js
+create-svg-icons.js
+generate-icons.py
+icon-concepts.html
+icon-examples.html
+icon-hybrid.html
+package.json
+package-lock.json
+.DS_Store
+*.log
+.superpowers/
+.vscode/
+.idea/
+icons/icon.svg
+icons/*-dark.png

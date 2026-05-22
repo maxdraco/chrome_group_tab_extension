@@ -1,0 +1,20 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- Left bracket - uses currentColor to adapt to theme -->
+  <path d="M 18 12 Q 8 12 8 20 L 8 108 Q 8 116 18 116"
+        stroke="currentColor"
+        stroke-width="8"
+        fill="none"
+        stroke-linecap="round"/>
+
+  <!-- Right bracket - uses currentColor to adapt to theme -->
+  <path d="M 110 12 Q 120 12 120 20 L 120 108 Q 120 116 110 116"
+        stroke="currentColor"
+        stroke-width="8"
+        fill="none"
+        stroke-linecap="round"/>
+
+  <!-- Layered windows with opacity -->
+  <rect x="60" y="62" width="55" height="50" rx="3" fill="#4285F4" opacity="0.4"/>
+  <rect x="45" y="47" width="55" height="50" rx="3" fill="#9334E9" opacity="0.6"/>
+  <rect x="30" y="32" width="55" height="50" rx="3" fill="#F59E0B" opacity="0.8"/>
+</svg>

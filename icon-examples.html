@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Examples</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .example {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        .sizes {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            margin: 30px 0;
+        }
+        .size {
+            text-align: center;
+        }
+        .size-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+        .icon-16 {
+            width: 16px;
+            height: 16px;
+            margin: 0 auto;
+        }
+        .icon-48 {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto;
+        }
+        .icon-128 {
+            width: 128px;
+            height: 128px;
+            margin: 0 auto;
+        }
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+        .description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Icon Examples - Brackets vs Layered Windows</h1>
+
+    <div class="container">
+        <div class="example">
+            <h2>Bracket Grouping</h2>
+            <div class="sizes">
+                <div class="size">
+                    <div class="icon-16">
+                        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 25 30 Q 20 30 20 35 L 20 93 Q 20 98 25 98" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <path d="M 103 30 Q 108 30 108 35 L 108 93 Q 108 98 103 98" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <rect x="45" y="40" width="38" height="12" rx="2" fill="#4285F4"/>
+                            <rect x="45" y="58" width="38" height="12" rx="2" fill="#9334E9"/>
+                            <rect x="45" y="76" width="38" height="12" rx="2" fill="#F59E0B"/>
+                        </svg>
+                    </div>
+                    <div class="size-label">16×16</div>
+                </div>
+                <div class="size">
+                    <div class="icon-48">
+                        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 25 30 Q 20 30 20 35 L 20 93 Q 20 98 25 98" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <path d="M 103 30 Q 108 30 108 35 L 108 93 Q 108 98 103 98" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <rect x="45" y="40" width="38" height="12" rx="2" fill="#4285F4"/>
+                            <rect x="45" y="58" width="38" height="12" rx="2" fill="#9334E9"/>
+                            <rect x="45" y="76" width="38" height="12" rx="2" fill="#F59E0B"/>
+                        </svg>
+                    </div>
+                    <div class="size-label">48×48</div>
+                </div>
+                <div class="size">
+                    <div class="icon-128">
+                        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 25 30 Q 20 30 20 35 L 20 93 Q 20 98 25 98" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <path d="M 103 30 Q 108 30 108 35 L 108 93 Q 108 98 103 98" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <rect x="45" y="40" width="38" height="12" rx="2" fill="#4285F4"/>
+                            <rect x="45" y="58" width="38" height="12" rx="2" fill="#9334E9"/>
+                            <rect x="45" y="76" width="38" height="12" rx="2" fill="#F59E0B"/>
+                        </svg>
+                    </div>
+                    <div class="size-label">128×128</div>
+                </div>
+            </div>
+            <div class="description">
+                Square brackets with three colored tab rectangles inside. Clear "grouping" metaphor.
+            </div>
+        </div>
+
+        <div class="example">
+            <h2>Layered Windows</h2>
+            <div class="sizes">
+                <div class="size">
+                    <div class="icon-16">
+                        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="45" y="50" width="60" height="50" rx="4" fill="#4285F4" opacity="0.3"/>
+                            <rect x="35" y="40" width="60" height="50" rx="4" fill="#9334E9" opacity="0.5"/>
+                            <rect x="25" y="30" width="60" height="50" rx="4" fill="#F59E0B" opacity="0.8"/>
+                            <line x1="30" y1="40" x2="80" y2="40" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="30" y1="50" x2="70" y2="50" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="30" y1="60" x2="75" y2="60" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="size-label">16×16</div>
+                </div>
+                <div class="size">
+                    <div class="icon-48">
+                        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="45" y="50" width="60" height="50" rx="4" fill="#4285F4" opacity="0.3"/>
+                            <rect x="35" y="40" width="60" height="50" rx="4" fill="#9334E9" opacity="0.5"/>
+                            <rect x="25" y="30" width="60" height="50" rx="4" fill="#F59E0B" opacity="0.8"/>
+                            <line x1="30" y1="40" x2="80" y2="40" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="30" y1="50" x2="70" y2="50" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="30" y1="60" x2="75" y2="60" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="size-label">48×48</div>
+                </div>
+                <div class="size">
+                    <div class="icon-128">
+                        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="45" y="50" width="60" height="50" rx="4" fill="#4285F4" opacity="0.3"/>
+                            <rect x="35" y="40" width="60" height="50" rx="4" fill="#9334E9" opacity="0.5"/>
+                            <rect x="25" y="30" width="60" height="50" rx="4" fill="#F59E0B" opacity="0.8"/>
+                            <line x1="30" y1="40" x2="80" y2="40" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="30" y1="50" x2="70" y2="50" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="30" y1="60" x2="75" y2="60" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="size-label">128×128</div>
+                </div>
+            </div>
+            <div class="description">
+                Three overlapping browser windows with opacity. Shows multiple grouped tab windows.
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 40px; color: #666;">
+        <p>Each shown at actual toolbar size (16×16), management page size (48×48), and store size (128×128)</p>
+    </div>
+</body>
+</html>
