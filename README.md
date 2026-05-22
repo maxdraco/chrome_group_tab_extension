@@ -1,5 +1,4 @@
 # Tab Group Manager
-
 A keyboard-first Chrome extension for managing tab groups efficiently without leaving the keyboard.
 
 ## Installation
