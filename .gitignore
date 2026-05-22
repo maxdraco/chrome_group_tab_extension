@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Brainstorming session artifacts
+.superpowers/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*~
+
+# Extension artifacts
+*.crx
+*.pem
