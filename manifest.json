@@ -4,7 +4,6 @@
   "version": "1.0.0",
   "description": "Keyboard-first tab group management for Chrome",
   "permissions": [
-    "tabs",
     "tabGroups",
     "scripting",
     "activeTab"
